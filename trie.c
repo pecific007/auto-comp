@@ -26,8 +26,6 @@ bool _trie_print(Node *n) {
             printf("%c", (char) i + 'A');
             if (n->children[i]->isLast) printf("\n");
             return _trie_print(n->children[i]);
-        } else {
-            printf("NULL %i\n", i);
         }
     }
     return true;
@@ -40,8 +38,6 @@ bool trie_print(Trie *t) {
             printf("%c", (char) i + 'A');
             if (t->children[i]->isLast) printf("\n");
             return _trie_print(t->children[i]);
-        } else {
-            printf("NULL %i\n", i);
         }
     }
     return true;
