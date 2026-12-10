@@ -19,10 +19,11 @@ do { \
     perror(": Couldn't allocate new node"); \
     return false; \
 } while (0)
+
 bool _trie_print(Node *n) {
     for (int i = 0; i < MAX_DATA_LEN; i++) {
         if (n->children[i]) {
-            printf("%c", (char) i);
+            printf("%c", (char) i + 'A');
             if (n->children[i]->isLast) printf("\n");
             return _trie_print(n->children[i]);
         } else {
@@ -31,11 +32,12 @@ bool _trie_print(Node *n) {
     }
     return true;
 }
+
 bool trie_print(Trie *t) {
     fprintf(stderr, "\nPRINTINT!!!\n\n");
     for (int i = 0; i < MAX_DATA_LEN; i++) {
         if (t->children[i]) {
-            printf("%c %i\n", (char) i + 'A', i);
+            printf("%c", (char) i + 'A');
             if (t->children[i]->isLast) printf("\n");
             return _trie_print(t->children[i]);
         } else {
@@ -50,7 +52,7 @@ void _null_init_children(Trie *t, Node *n) {
         for (int i = 0; i < MAX_DATA_LEN; i++) {
             t->children[i] = NULL;
         }
-    } else {
+    } else if (n != NULL) {
         for (int i = 0; i < MAX_DATA_LEN; i++) {
             n->children[i] = NULL;
         }
@@ -67,8 +69,9 @@ bool trie_init(Trie *t) {
 }
 
 bool _node_insert(Node *node, const char *word, size_t w_len, size_t start) {
-    fprintf(stderr, "_INSERT: %p start:%zu w_len:%zu %c\n", node, start, w_len, word[start]);
-    if(node == NULL) {
+    size_t index = (size_t) toupper(word[start]) - 'A';
+    fprintf(stderr, "_INSERT: start:%zu w_len:%zu index:%zu\n", start, w_len, index);
+    if (node == NULL) {
         fprintf(stderr, "_INSERT: No node provided\n");
         return false;
     }
@@ -76,25 +79,26 @@ bool _node_insert(Node *node, const char *word, size_t w_len, size_t start) {
         fprintf(stderr, "_INSERT: THIS SHOULDN'T HAPPEN\n");
         return false;
     }
-    Node **child = &node->children[(int)word[start]];
-    if (*child != NULL) {
-        node = *child;
+    if (node->children[index] != NULL) {
         fprintf(stderr, "_INSERT: ITS NOT NULL\n");
-        return _node_insert(node->children[(int)word[start]], word, w_len, start+1);
+        return _node_insert(node->children[index], word, w_len, start+1);
     }
     Node *n = malloc(sizeof(Node));
     if (!n) PERROR_N_ALLOC("_INSERT");
-    node->children[(int)word[start]] = n;
-    fprintf(stderr, "_INSERT: %p ", (void*) *child);
-    if (start == w_len) {
+    fprintf(stderr, "_INSERT: %p %p %zu\n", node, n, start + 'A');
+    _null_init_children(NULL, n->children[index]);
+    node->children[index] = n;
+    if (start == w_len-1) {
         fprintf(stderr, "LAST!!!\n");
-        node->children[(int)word[start]]->isLast = true;
+        node->children[index]->isLast = true;
         return true;
     }
-    return _node_insert(node->children[(int)word[start]], word, w_len, start+1);
+    fprintf(stderr, "_INSERT: %p \n", node->children[index]);
+    return _node_insert(node->children[index], word, w_len, start+1);
 }
 
 bool trie_insert(Trie *t, const char *word) {
+    fprintf(stderr, "INSERT: BEGIN\n");
     size_t index = (size_t) toupper(word[0]) - 'A';
     size_t word_len = strlen(word);
     char word_upper[word_len];
@@ -114,6 +118,7 @@ bool trie_insert(Trie *t, const char *word) {
         PERROR_N_ALLOC("INSERT");
         return false;
     }
+    _null_init_children(NULL, n->children[index]);
     t->children[index] = n;
     fprintf(stderr,"INSERT: %p %p %zu\n", t->children[index], n, index);
     return _node_insert( t->children[index], word_upper, word_len, 1);
