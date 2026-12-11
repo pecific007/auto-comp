@@ -4,13 +4,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-typedef struct {
-    size_t w_size;
-    size_t start;
-    Node *node;
-    const char *word;
-} Meta_t;
-
 #define BREAK asm("int3")
 
 #define PERROR_N_ALLOC(func) \
@@ -77,13 +70,12 @@ bool _node_insert(Node *node, const char *word, size_t w_len, size_t start) {
     }
     Node *n = malloc(sizeof(Node));
     if (!n) PERROR_N_ALLOC("_INSERT");
+    n->isLast = false;
     _null_init_children(n);
     node->children[index] = n;
     if (start == w_len-1) {
         node->children[index]->isLast = true;
         return true;
-    } else {
-        node->children[index]->isLast = false;
     }
     return _node_insert(node->children[index], word, w_len, start+1);
 }
@@ -169,7 +161,7 @@ bool _trie_clear(Node *n) {
     return ok;
 }
 
-bool trie_clear  (Trie *t) {
+bool trie_clear(Trie *t) {
     bool ok = false;
     for (int i = 0; i < MAX_DATA_LEN; i++) {
         if (t->children[i]) {
