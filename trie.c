@@ -44,15 +44,9 @@ bool trie_print(Trie *t) {
     return ok;
 }
 
-void _null_init_children(Trie *t, Node *n) {
-    if (t != NULL) {
-        for (int i = 0; i < MAX_DATA_LEN; i++) {
-            t->children[i] = NULL;
-        }
-    } else if (n != NULL) {
-        for (int i = 0; i < MAX_DATA_LEN; i++) {
-            n->children[i] = NULL;
-        }
+void _null_init_children(Node *n) {
+    for (int i = 0; i < MAX_DATA_LEN; i++) {
+        n->children[i] = NULL;
     }
 }
 
@@ -61,7 +55,9 @@ bool trie_init(Trie *t) {
         fprintf(stderr, "Trie init failed\n");
         return false;
     }
-    _null_init_children(t, NULL);
+    for (int i = 0; i < MAX_DATA_LEN; i++) {
+        t->children[i] = NULL;
+    }
     return true;
 }
 
@@ -81,11 +77,13 @@ bool _node_insert(Node *node, const char *word, size_t w_len, size_t start) {
     }
     Node *n = malloc(sizeof(Node));
     if (!n) PERROR_N_ALLOC("_INSERT");
+    _null_init_children(n);
     node->children[index] = n;
-    _null_init_children(NULL, n->children[index]);
     if (start == w_len-1) {
         node->children[index]->isLast = true;
         return true;
+    } else {
+        node->children[index]->isLast = false;
     }
     return _node_insert(node->children[index], word, w_len, start+1);
 }
@@ -110,7 +108,9 @@ bool trie_insert(Trie *t, const char *word) {
         PERROR_N_ALLOC("INSERT");
         return false;
     }
-    _null_init_children(NULL, n->children[index]);
+    if (strlen(word) == 1) n->isLast = true;
+    else n->isLast = false;
+    _null_init_children(n);
     t->children[index] = n;
     return _node_insert( t->children[index], word_upper, word_len, 1);
 }
@@ -149,4 +149,33 @@ bool trie_get(Trie *t, const char *word) {
     }
 
     return _trie_get(t->children[index], word, 1);
+}
+
+bool _trie_clear(Node *n) {
+    bool ok = false;
+    for (int i = 0; i < MAX_DATA_LEN; i++) {
+        if (n->children[i]) {
+            if (n->children[i]->isLast) {
+                free(n->children[i]);
+                n->children[i] = NULL;
+                return true;
+            } else {
+                ok = _trie_clear(n->children[i]);
+                free(n->children[i]);
+                n->children[i] = NULL;
+            }
+        }
+    }
+    return ok;
+}
+
+bool trie_clear  (Trie *t) {
+    bool ok = false;
+    for (int i = 0; i < MAX_DATA_LEN; i++) {
+        if (t->children[i]) {
+            ok = _trie_clear(t->children[i]);
+            free(t->children[i]);
+        }
+    }
+    return ok;
 }

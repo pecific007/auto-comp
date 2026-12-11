@@ -26,4 +26,5 @@ int main() {
     if (!trie_insert(&trie, "hello")) return -1;
     else printf("INSERTED: hello\n");
     if (!trie_print(&trie)) return -1;
+    if (!trie_clear(&trie)) return -1;
 }

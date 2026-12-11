@@ -1,5 +1,5 @@
 CC=gcc
-CFLAGS=-Wextra -Wall -Wpedantic -Wshadow -g
+CFLAGS=-Wextra -Wall -pedantic -Werror -Wshadow -g
 SRC=*.c
 OUT=auto-comp
 
