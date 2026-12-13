@@ -17,10 +17,11 @@ typedef struct {
     Node *children[MAX_DATA_LEN];
 } Trie;
 
-bool trie_print  (Trie *t);
+void trie_print  (Trie *t);
 bool trie_init   (Trie *t);
 bool trie_insert (Trie *t, const char *word);
 bool trie_get    (Trie *t, const char *word);
-bool trie_clear  (Trie *t);
+void trie_print_word(Trie *t, const char *word);
+void trie_clear  (Trie *t);
 
 #endif // TRIE_H
