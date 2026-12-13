@@ -9,10 +9,19 @@
 void _node_print(Node *n, size_t start) {
     for (int i = 0; i < MAX_DATA_LEN; i++) {
         if (n->children[i]) {
-            for (size_t j = 0; j < start; j++) printf("  ");
-            printf("%c", (char) i + 'A');
-            if (n->children[i]->isLast) {
+            bool isEmpty = false;
+            for (int j = 0; j < MAX_DATA_LEN; j++) {
+                if (n->children[i]->children[j]) {
+                    isEmpty = true;
+                }
+            }
+            if (isEmpty) {
                 printf("\n");
+            }
+            for (size_t j = 0; j < start; j++) printf(" ");
+            printf("%c -- %i", (char) i + 'A', i);
+            if (n->children[i]->isLast) {
+                printf(" | ");
             }
             _node_print(n->children[i], start+1);
         }
@@ -23,16 +32,61 @@ void _node_print(Node *n, size_t start) {
 void trie_print(Trie *t) {
     for (int i = 0; i < MAX_DATA_LEN; i++) {
         if (t->children[i]) {
-            printf("%c", (char) i + 'A');
+            printf("\n%c (WORD)", (char) i + 'A');
             if (t->children[i]->isLast) printf("\n");
             _node_print(t->children[i], 1);
         }
     }
+    printf("\n");
 }
 
-void _null_init_children(Node *n) {
-    for (int i = 0; i < MAX_DATA_LEN; i++) {
-        n->children[i] = NULL;
+bool _node_print_word(Node *n, const char *word, size_t start) {
+    // BREAK;
+    size_t w_len = strlen(word);
+    if (start < w_len) {
+        for (size_t i = start; i < w_len; i++) {
+            size_t index = (size_t) word[i] - 'A';
+            if (n->children[index]) {
+                printf("%c", (char) index + 'A');
+                if(!_node_print_word(n->children[index], word, start+1)) {
+                    printf("FALSE!!\n");
+                    return false;
+                }
+            }
+        }
+    } else {
+        char *buffer = calloc(1, sizeof(char) * w_len + 2);
+        for (size_t i = 0; i < MAX_DATA_LEN; i++) {
+            if (n->children[i]) {
+                char c = (char) i + 'A';
+                snprintf(buffer, w_len+2, "%s%c", word, c);
+                if (n->children[i]->isLast) {
+                    printf("\n%s", buffer);
+                }
+                _node_print_word(n->children[i], buffer, start+1);
+            }
+        }
+        free(buffer);
+    }
+    return true;
+}
+
+void trie_print_word(Trie *t, const char *word) {
+    size_t w_len = strlen(word);
+    if (w_len <= 1) return;
+    char word_upper[w_len+1];
+    for (size_t i = 0; i < w_len; i++) {
+        if (!isalpha(word[i])) return;
+        word_upper[i] = toupper(word[i]);
+    }
+    word_upper[w_len] = '\0';
+    // printf("%s\n", word);
+        size_t index = (size_t) word_upper[0] - 'A';
+    if (t->children[index]) {
+        // printf("-- %c\n", (char)index);
+        printf("%c", (char) index + 'A');
+        // if (t->children[i]->isLast) printf("\n");
+        _node_print_word(t->children[index], word_upper, 1);
     }
 }
 
@@ -103,8 +157,7 @@ bool trie_insert(Trie *t, const char *word) {
         perror("INSERT: Couldn't allocate new node");
         return false;
     }
-    if (strlen(word) == 1) n->isLast = true;
-    else n->isLast = false;
+    n->isLast = false;
     t->children[index] = n;
     return _node_insert( t->children[index], word_upper, word_len, 1);
 }
